@@ -4,7 +4,6 @@
 !*.R
 !*.md
 !*.ai
-#!Resubmission_Figures/Figure 1/**/*.png #no png exported
 !Resubmission_Figures/Figure 2/**/*.png
 !Resubmission_Figures/Supplemental_Figure_1/**/*.png
 !Resubmission_Figures/Supplemental_Figure_2/**/*.png
@@ -15,3 +14,4 @@
 !Melanoma_Sample_ID.csv
 !Profile_Sample_ID.csv
 !kallisto_transcript_TPM.csv
+!transcripttype.csv

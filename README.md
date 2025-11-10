@@ -5,7 +5,8 @@ See instructions below for running code.
 
 1. NEWEST_CCLE: Download raw datafiles to `NEWEST_CCLE/CoCor_Data_sets/Original_data`
    * Gene CCLE data:  https://depmap.org/portal/data_page/?tab=allData > DepMap Public 24Q4 Files > OmicsExpressionProteinCodingGenesTPMLogp1BatchCorrected.csv
-   * Transcript CCLE data:  https://depmap.org/portal/data_page/?tab=allData > DepMap Public 24Q4 Files > OmicsExpressionTranscriptsTPMLogp1Profile.csv
+   * Transcript CCLE Log2 transformed expression data:  https://depmap.org/portal/data_page/?tab=allData > DepMap Public 24Q4 Files > OmicsExpressionTranscriptsTPMLogp1Profile.csv
+   * Transcript CCLE read count data:  https://depmap.org/portal/data_page/?tab=allData > DepMap Public 24Q4 Files > OmicsExpressionGenesExpectedCountProfile.csv
 2. NEWEST_CCLE:
    * Transcript and gene expression data is cleaned in `NEWEST_CCLE/CoCor_Data_sets/Clean_Newest_CCLE_Melanoma_Expression.R`
    * `NEWEST_CCLE/Spearman_Pearson_calculation.R` generates correlations
@@ -37,3 +38,4 @@ See instructions below for running code.
    * That gives us the final 3 lists of transcripts we'll use to create Figures
 5. Resubmission_Figures:
    * In this folder, we create the Supplementary Figures and Tables in the paper
+   * To create these Figures, the user will need to copy specific .csv

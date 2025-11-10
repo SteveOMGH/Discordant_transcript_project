@@ -1,5 +1,8 @@
 library(data.table)
+library(dplyr)
+Transcript <- data.table::fread("Original_Data/OmicsExpressionTranscriptsTPMLogp1Profile.csv")
 
+## subset and save as csv
 
 ## import and 
 Melanoma_ID <- read.csv("Original_Data/Melanoma_Sample_ID.csv")
@@ -7,6 +10,7 @@ Transcript_expression <- fread("Original_Data/OmicsExpressionTranscriptsExpected
 Gene_expression <- fread("Original_Data/OmicsExpressionProteinCodingGenesTPMLogp1BatchCorrected.csv")
 colnames(Gene_expression)[1] <- "Sample_ID"
 colnames(Transcript_expression)[1] <- "Profile_ID"
+colnames(Transcript)[1] <- "Profile_ID"
 Profile_to_sample <- read.csv("Original_Data/Profile_Sample_ID.csv")
 
 ## replace profile_ID for Sample_ID
@@ -16,13 +20,17 @@ library(dplyr)
 # Profile_to_sample: columns Profile_ID and Sample_ID
 # Step 1: Rename first column in Transcript_expression to "Profile_ID" (if not already)
 colnames(Transcript_expression)[1] <- "Profile_ID"
+colnames(Transcript)[1] <- "Profile_ID"
 # Step 2: Join with Profile_to_sample to get Sample_ID
 Transcript_expression <- left_join(Transcript_expression, Profile_to_sample, by = "Profile_ID")
+Transcript <- left_join(Transcript, Profile_to_sample, by = "Profile_ID")
 # Step 3: Move Sample_ID to the first column
 Transcript_expression <- Transcript_expression %>%
-  dplyr::select(Sample_ID, everything(), -Profile_ID)
+  select(Sample_ID, everything(), -Profile_ID)
+Transcript <- Transcript %>% select(Sample_ID, everything(), -Profile_ID)
 # Step 4 (Optional): Rename Sample_ID to be the new first column name
 colnames(Transcript_expression)[1] <- "Sample_ID"
+colnames(Transcript)[1] <- "Sample_ID"
 
 
 # Ensure column is named consistently
@@ -31,6 +39,7 @@ colnames(Transcript_expression)[1] <- "Sample_ID"
 # Subset for melanoma cell lines only
 Gene_expression_melanoma <- Gene_expression[Gene_expression$Sample_ID %in% Melanoma_ID$Sample_ID, ]
 Transcript_expression_melanoma <- Transcript_expression[Transcript_expression$Sample_ID %in% Melanoma_ID$Sample_ID, ]
+Transcript_melanoma <- Transcript[Transcript$Sample_ID %in% Melanoma_ID$Sample_ID, ]
 
 # Subset gene expression to only samples in transcript data
 Gene_expression_melanoma <- Gene_expression_melanoma %>%
@@ -90,15 +99,17 @@ write.csv(Gene_expression_melanoma, "Cleaned_Data/Gene_expression_melanoma.csv",
 # Step 2: Save Transcript_expression_melanoma
 write.csv(Transcript_expression_melanoma, "Cleaned_Data/Transcript_expression_melanoma.csv", row.names = FALSE)
 
-# Step 3: Create log2(x + 1) normalized version of Transcript_expression_melanoma
-
-# Remove the first row (gene names) and convert values to numeric for log2
-Transcript_expression_numeric <- Transcript_expression_melanoma[-1, ]
-Transcript_expression_numeric[, -1] <- lapply(Transcript_expression_numeric[, -1], as.numeric)
-
-# Apply log2(x + 1)
-Transcript_expression_log2 <- Transcript_expression_numeric
-Transcript_expression_log2[, -1] <- log2(Transcript_expression_numeric[, -1] + 1)
+# Step 3: Export log2(x + 1) normalized transcript expression data
+old_colnames <- colnames(Transcript_melanoma)
+first_col <- old_colnames[1]
+split_result <- str_match(old_colnames[-1], "^(.+) \\((ENST[0-9]+)\\)$")
+gene_names <- split_result[, 2]
+tx_ids <- split_result[, 3]
+colnames(Transcript_melanoma) <- c(first_col, tx_ids)
+gene_row_df <- as.data.frame(t(c(first_col, gene_names)), stringsAsFactors = FALSE)
+colnames(gene_row_df) <- colnames(Transcript_melanoma)
+Transcript_melanoma[] <- lapply(Transcript_melanoma, as.character)
+Transcript_expression_log2 <- rbind(gene_row_df, Transcript_melanoma)
 
 # Save normalized version
 write.csv(Transcript_expression_log2, "Cleaned_Data/Transcript_expression_melanoma_log2.csv", row.names = FALSE)
