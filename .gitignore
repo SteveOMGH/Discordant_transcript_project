@@ -1,0 +1,17 @@
+*
+!*/
+!.gitignore
+!*.R
+!*.md
+!*.ai
+#!Resubmission_Figures/Figure 1/**/*.png #no png exported
+!Resubmission_Figures/Figure 2/**/*.png
+!Resubmission_Figures/Supplemental_Figure_1/**/*.png
+!Resubmission_Figures/Supplemental_Figure_2/**/*.png
+!Resubmission_Figures/Supplemental_Figure_3/**/*.png
+!Resubmission_Figures/Supplemental_Figure_4/**/*.png
+!supplemental_table.csv
+!supplemental_table_protein_coding.csv
+!Melanoma_Sample_ID.csv
+!Profile_Sample_ID.csv
+!kallisto_transcript_TPM.csv
